@@ -4,7 +4,7 @@ export default function handler(req, res) {
   const cfg = {
     supabaseUrl: process.env.SUPABASE_URL || '',
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
-    aiReview: Boolean(process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY)
+    aiReview: Boolean(process.env.ANTHROPIC_API_KEY)
   };
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300');

@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node eval/selftest.mjs && node eval/selftest_groq.mjs && node eval/run_eval.mjs redaction",
+    "test": "node eval/selftest.mjs && node eval/run_eval.mjs redaction",
     "eval:rules": "node eval/run_eval.mjs rules",
     "eval:ai": "node eval/run_eval.mjs ai",
     "eval:replay": "node eval/run_eval.mjs replay"
