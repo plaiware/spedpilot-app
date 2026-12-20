@@ -86,3 +86,20 @@ The test IEPs in `eval/ieps/` are reconstructed public samples plus synthetic on
 ---
 
 *Educational guidance, not legal advice.*
+
+## Payments (Stripe)
+
+Checkout stays off until every Stripe value below is set. Start in **test mode**, where no real money moves.
+
+1. **Database:** run `supabase/migrations/0002_billing.sql` in the Supabase SQL Editor.
+2. **Products:** in Stripe (test mode), create three prices:
+   - Case Pass: $25, **one-time**. It gives 90 days of Pro; buying again adds another 90 days.
+   - Monthly: $9.99, **recurring monthly**.
+   - Annual: $79, **recurring yearly**.
+3. **Webhook:** Developers → Webhooks → add endpoint `https://spedpilot-app.vercel.app/api/stripe-webhook` with events
+   `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy its signing secret.
+4. **Customer portal:** Settings → Billing → Customer portal → turn it on (lets parents cancel and change cards).
+5. **Vercel env vars:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PASS`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`. Redeploy.
+6. **Test:** buy each plan with card `4242 4242 4242 4242`, any future date, any CVC. Then cancel the subscription from "Manage billing".
+
+Going live repeats steps 2–5 in live mode with live keys. Card details never touch SpedPilot; the database stores only Stripe customer and subscription ids.
