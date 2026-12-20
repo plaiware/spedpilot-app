@@ -45,7 +45,19 @@ export default async function handler(req, res) {
     const out = await extractIEP(text, { apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.SPEDPILOT_MODEL || DEFAULT_MODEL });
     return res.status(200).json({ data: out.data, model: out.model, usedThisMonth: used, limit });
   } catch (e) {
-    console.error('audit_failed', e && e.message ? e.message.slice(0, 160) : 'unknown');
-    return res.status(502).json({ error: 'The AI review is unavailable right now. The standard review still works.' });
+    const msg = e && e.message ? String(e.message) : 'unknown';
+    console.error('audit_failed', msg.slice(0, 200));
+    // Tell the parent something useful, and give the site owner the reason (no document text is included).
+    const why = /credit balance|billing|payment/i.test(msg) ? 'billing'
+      : /\b401\b|invalid x-api-key|authentication/i.test(msg) ? 'api_key'
+      : /\b404\b|not_found|model/i.test(msg) ? 'model'
+      : /\b(429|529)\b|overloaded|rate/i.test(msg) ? 'busy'
+      : /abort|timed? ?out/i.test(msg) ? 'timeout'
+      : /cut off|max_tokens/i.test(msg) ? 'too_long' : 'other';
+    const text = { billing: 'The AI review is paused: the site’s Claude API account is out of credits.', api_key: 'The AI review isn’t set up correctly (the Claude API key was rejected).',
+      model: 'The AI review isn’t set up correctly (the AI model name wasn’t recognized).', busy: 'The AI service is busy right now. Try again in a minute.',
+      timeout: 'The AI took too long to read this document. Try again, or paste just the goals and services pages.', too_long: 'This document is too long for one AI pass. Paste just the goals and services pages.',
+      other: 'The AI review is unavailable right now.' }[why];
+    return res.status(502).json({ error: text + ' The standard scan still works.', reason: why, detail: msg.replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 160) });
   }
 }
