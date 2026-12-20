@@ -51,3 +51,11 @@ revoke all on function public.count_ai_review(uuid) from public, anon, authentic
 create or replace function public.reset_monthly_ai_reviews() returns void
 language sql security definer set search_path = public as $$ update public.profiles set ai_reviews_month = 0; $$;
 revoke all on function public.reset_monthly_ai_reviews() from public, anon, authenticated;
+
+-- Explicit permissions (needed when "Grant API access to new tables automatically" is off).
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+grant execute on function public.is_pro(uuid) to service_role;
+grant execute on function public.count_ai_review(uuid) to service_role;
+grant execute on function public.reset_monthly_ai_reviews() to service_role;
