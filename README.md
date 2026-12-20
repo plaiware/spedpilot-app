@@ -103,3 +103,12 @@ Checkout stays off until every Stripe value below is set. Start in **test mode**
 6. **Test:** buy each plan with card `4242 4242 4242 4242`, any future date, any CVC. Then cancel the subscription from "Manage billing".
 
 Going live repeats steps 2–5 in live mode with live keys. Card details never touch SpedPilot; the database stores only Stripe customer and subscription ids.
+
+## Google and Facebook sign-in (optional)
+
+The app asks Supabase which providers are on and shows a "Continue with …" button for each one, so no code change is needed.
+
+- **Callback URL** for both: `https://onzzvceejomplqvkvrpz.supabase.co/auth/v1/callback`
+- **Google:** in Google Cloud Console, set up the OAuth consent screen (app name, support email, privacy policy link). Create an OAuth client ID of type *Web application* with the callback URL above as an authorized redirect URI. Paste the client ID and secret into Supabase → Authentication → Sign In / Providers → Google, and turn it on.
+- **Facebook:** at developers.facebook.com, create an app with the "Authenticate and request data from users with Facebook Login" use case. Add the callback URL under Valid OAuth Redirect URIs, and paste the App ID and secret into Supabase → Providers → Facebook. The app must be switched to **Live** (privacy policy URL required) before anyone else can use it.
+- Accounts are matched by email. Someone who signs in with Google and later with an email link to the same address uses the same account.
