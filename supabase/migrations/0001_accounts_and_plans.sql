@@ -56,6 +56,7 @@ revoke all on function public.reset_monthly_ai_reviews() from public, anon, auth
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.profiles to authenticated;
 grant all on public.profiles to service_role;
+revoke all on function public.is_pro(uuid) from public, anon, authenticated;
 grant execute on function public.is_pro(uuid) to service_role;
 grant execute on function public.count_ai_review(uuid) to service_role;
 grant execute on function public.reset_monthly_ai_reviews() to service_role;
