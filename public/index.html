@@ -151,7 +151,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400-italic.css">
 <style id="theme-binder">
   /* SpedPilot "parent's binder" theme: ballpoint ink, red pen, green pen, yellow highlighter, ruled paper */
-  :root { --paper:#FFF5EB; --sheet:#FFFFFF; --ink:#33244F; --ink-2:#6B5C80; --pen:#3B5BDB; --pen-tint:#FFEEDC; --marker:#FFD84D; --red:#D12F63; --green:#23874F; --rule:#F0DCC8; --landing-bg:#FFF5EB; }
+  :root { --paper:#FFF5EB; --sheet:#FFFFFF; --ink:#33244F; --ink-2:#6B5C80; --pen:#6A3FC4; --pen-tint:#FFEEDC; --marker:#FFD84D; --red:#D12F63; --green:#23874F; --rule:#F0DCC8; --landing-bg:#FFF5EB; }
   html, body, button, input, select, textarea { font-family:"Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   body { background:var(--paper); color:var(--ink); font-size:16.5px; }
   h1, h2, h3 { letter-spacing:-.012em; color:var(--ink); }
@@ -162,9 +162,9 @@
   :focus-visible { outline:2px solid var(--ink); outline-offset:2px; box-shadow:0 0 0 5px var(--marker); border-radius:6px; }
 
   /* Wordmark & brand surfaces: solid ink, no gradients */
-  .brand-grad { background:linear-gradient(135deg, #CF5A16, #C2365F); color:#fff; }
+  .brand-grad { background:linear-gradient(135deg, #B9500F, #B02E5A); color:#fff; }
   .brand-text { background:none; -webkit-background-clip:initial; background-clip:initial; color:var(--pen); }
-  #fab { background:linear-gradient(135deg, #CF5A16, #C2365F); box-shadow:0 6px 0 -2px var(--marker), 0 10px 24px rgba(51,36,79,.22); }
+  #fab { background:linear-gradient(135deg, #B9500F, #B02E5A); box-shadow:0 6px 0 -2px var(--marker), 0 10px 24px rgba(51,36,79,.22); }
 
   /* Sheets of paper, not floating SaaS cards */
   .card { background:var(--sheet); border:1px solid var(--rule); border-radius:10px; box-shadow:none; }
@@ -245,8 +245,13 @@
   @media (min-width:1024px) { .feat-slide { flex-basis:calc((100% - 2.25rem) / 4); } }
   .feat-dot { width:8px; height:8px; border-radius:999px; background:var(--rule); transition:width .15s ease, background-color .15s ease; }
   .feat-dot.on { width:22px; background:var(--marker); box-shadow:inset 0 0 0 1px rgba(51,36,79,.25); }
+  /* Text on the tangerine-berry panels is always white */
+  .brand-grad, .brand-grad h1, .brand-grad h2, .brand-grad h3, .brand-grad p, .brand-grad li, .brand-grad span { color:#fff; }
+  /* Feature icons pick up the brand tangerine */
+  .feat-slide svg, .feat-slide i[data-lucide] { color:#C9581A; }
+  html.dark .feat-slide svg, html.dark .feat-slide i[data-lucide] { color:#FF9D5C; }
   /* ---------- Dark mode: the same binder at night ---------- */
-  html.dark { --paper:#1F1830; --sheet:#2A2140; --ink:#F6EEFF; --ink-2:#C2B3D9; --pen:#9DB2FF; --pen-tint:rgba(143,168,255,.14); --red:#FF8A80; --green:#6FD3A8; --rule:#43375E; --landing-bg:#1F1830; }
+  html.dark { --paper:#1F1830; --sheet:#2A2140; --ink:#F6EEFF; --ink-2:#C2B3D9; --pen:#C4A8FF; --pen-tint:rgba(196,168,255,.14); --red:#FF8A80; --green:#6FD3A8; --rule:#43375E; --landing-bg:#1F1830; }
   html.dark body { background:var(--paper); color:var(--ink); }
   html.dark .card, html.dark .bg-white, html.dark .sidebar, html.dark .opt, html.dark .chip, html.dark .input, html.dark .btn-ghost, html.dark .pill-tab:not(.on) { background-color:var(--sheet); border-color:var(--rule); }
   html.dark .text-slate-900, html.dark .text-slate-800 { color:var(--ink); }
@@ -961,7 +966,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function longDate(d) { return d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }); }
 
   /* ---------------- reference data ---------------- */
-  const LOGO = '<svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E87423"/><stop offset="1" stop-color="#D2406F"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#spg)"/><path d="M32 10 L50 17 V31 C50 43 42 51 32 55 C22 51 14 43 14 31 V17 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round"/><path d="M20 35 L46 22 L38 46 L33 37 Z" fill="#fff"/><path d="M33 37 L46 22" stroke="#33244F" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><path d="M33 37 L31 44 L36 40" fill="rgba(255,255,255,.75)"/></svg>';
+  const LOGO = '<svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E06A1C"/><stop offset="1" stop-color="#C83665"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#spg)"/><path d="M32 10 L50 17 V31 C50 43 42 51 32 55 C22 51 14 43 14 31 V17 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round"/><path d="M20 35 L46 22 L38 46 L33 37 Z" fill="#fff"/><path d="M33 37 L46 22" stroke="#33244F" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><path d="M33 37 L31 44 L36 40" fill="rgba(255,255,255,.75)"/></svg>';
 
   const ELIG = [
     { id: 'autism', short: 'Autism', label: 'Autism' },
