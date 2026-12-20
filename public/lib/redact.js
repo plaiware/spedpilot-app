@@ -11,7 +11,7 @@ const STOP = new Set(('Student Sample Name The This That These Those She He They
   'April May June July August September October November December Monday Tuesday Wednesday Thursday Friday ' +
   'Yes No None Other Primary Disability Eligibility Autism Consultation Related Resource Room Least Restrictive ' +
   'Environment Extended Year Assistive Technology Woodcock Johnson WISC Broad Oral Language Fictitious Information ' +
-  'ID DOB SSN Phone Email Number Age Gender Ethnicity Address Information Massachusetts Texas California Arkansas Tennessee North Carolina Dakota Sample1 Mr Mrs Ms Miss Dr').split(/\s+/));
+  'KG PK EE PPCD ECSE Pre Kindergarten Local Enrollment MEDICAID Medicaid Position Signature Funding ID DOB SSN Phone Email Number Age Gender Ethnicity Address Information Massachusetts Texas California Arkansas Tennessee North Carolina Dakota Sample1 Mr Mrs Ms Miss Dr').split(/\s+/));
 
 const NAME_TOKEN = "[A-Z][a-zA-Z'\u2019-]+";
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -41,15 +41,56 @@ export function redact(text, known = {}) {
   };
   const bump = k => { counts[k] = (counts[k] || 0) + 1; };
 
+  // 0. Form layouts that put the values ABOVE their labels, e.g. Frontline/eSped headers:
+  //      "Jane Doe KG 04/21/2021 185903 Oak Elementary"
+  //      "Student Name Grade DOB Local ID Campus of Enrollment"
+  //    and signature tables: "NAME POSITION DATE SIGNATURE" followed by "Jane Doe School Psychologist 12/18/2026".
+  const formNames = new Set(); const formStaff = new Set(); const formParents = new Set();
+  const lines = t.split('\n');
+  lines.forEach((ln, i) => {
+    if (/^\s*(student name|name of student)\b/i.test(ln) && /\b(DOB|date of birth|ID)\b/i.test(ln)) {
+      let j = i - 1; while (j >= 0 && !lines[j].trim()) j--;
+      if (j < 0) return;
+      const v = lines[j];
+      const nm = v.match(new RegExp(`^\\s*(${NAME_TOKEN}(?:\\s+${NAME_TOKEN}){1,2})\\b`));
+      if (nm) nm[1].split(/\s+/).forEach(w => { if (!STOP.has(w) && !/^[A-Z]{1,3}$/.test(w)) formNames.add(w); });
+    }
+    if (/^\s*NAME\s+POSITION\b/i.test(ln)) {
+      for (let j = i + 1; j < Math.min(lines.length, i + 25); j++) {
+        const v = lines[j]; if (/^\s*page \d+/i.test(v) || /\u00a9/.test(v)) break;
+        const nm = v.match(new RegExp(`^\\s*(${NAME_TOKEN}(?:\\s+${NAME_TOKEN}){1,2})\\s+(.*)$`));
+        if (!nm) continue;
+        const who = nm[1].split(/\s+/).filter(w => !STOP.has(w));
+        const isParent = /\b(parent|guardian)\b/i.test(nm[2]);
+        if (who.length < (isParent ? 1 : 2)) continue;
+        (isParent ? formParents : formStaff).add(who.join(' '));
+      }
+    }
+  });
+  // Values line: dates and long numbers sitting beside the child's name are DOB / IDs.
+  lines.forEach((ln, i) => {
+    const next = (lines.slice(i + 1).find(x => x.trim()) || '');
+    if (/^\s*(student name|name of student)\b/i.test(next) && /\b(DOB|date of birth|ID)\b/i.test(next)) {
+      let v = ln;
+      v = v.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, d => { bump('dob'); return put('DOB', d); });
+      v = v.replace(/\b\d{5,}\b/g, d => { bump('id'); return put('ID', d); });
+      lines[i] = v;
+    }
+  });
+  t = lines.join('\n');
+  [...formStaff].sort((a, b) => b.length - a.length).forEach(n => { t = t.replace(new RegExp(`\\b${esc(n)}\\b`, 'g'), () => { bump('staff'); return put('Staff', n); }); });
+  [...formParents].sort((a, b) => b.length - a.length).forEach(n => { t = t.replace(new RegExp(`\\b${esc(n)}\\b`, 'g'), () => { bump('name'); return put('Parent', n); }); });
+
   // 1. Structured identifiers (do these first so their digits/names don't confuse later steps)
   t = t.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, m => { bump('email'); return put('Email', m); });
   t = t.replace(/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b/g, m => { bump('phone'); return put('Phone', m); });
   t = t.replace(/\b(DOB|D\.O\.B\.|Date of Birth|Birth ?date)(\s*[:#]?\s*)([0-9]{1,4}[\/.-][0-9]{1,2}[\/.-][0-9]{2,4}|[A-Z][a-z]+\.? \d{1,2},? \d{4})/gi,
     (m, a, b, d) => { bump('dob'); return a + b + put('DOB', d); });
-  t = t.replace(/\b(Student ID|State ID|Local ID|ID ?#|ID No\.?|ID|SSN|Medicaid(?: #| No\.?)?|PEIMS(?: #)?|SSID)(\s*[:#]?\s*)([A-Z0-9][A-Z0-9-]{3,})\b/g,
+  t = t.replace(/\b(Student ID|State ID|Local ID|ID ?#|ID No\.?|ID|SSN|Medicaid(?: #| No\.?)?|PEIMS(?: #)?|SSID)(?![A-Za-z])(\s*[:#]?\s*)([A-Z0-9][A-Z0-9-]{3,})\b/g,
     (m, a, b, id) => /^(19|20)\d{2}$/.test(id) ? m : (bump('id'), a + b + put('ID', id)));
   t = t.replace(/\b\d{1,6}\s+(?:[NSEW]\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Blvd|Boulevard|Way|Ct|Court|Pkwy|Parkway|Cir|Circle|Trl|Trail)\b\.?(?:,?\s*(?:Apt|Unit|#)\s*\w+)?/g,
     m => { bump('address'); return put('Address', m); });
+  t = t.replace(/\b[A-Z][a-z]+(?: [A-Z][a-z]+){0,2}, [A-Z]{2} \d{5}(?:-\d{4})?\b/g, m => { bump('address'); return put('City', m); });
 
   // 2. School and district names
   const schools = new Set(known.school ? [known.school] : []);
@@ -66,9 +107,9 @@ export function redact(text, known = {}) {
   });
 
   // 4. The child's name: from the profile, from labels, then from how the document talks about them
-  const names = new Set(); (known.names || []).forEach(n => addName(names, n));
+  const names = new Set(); (known.names || []).forEach(n => addName(names, n)); formNames.forEach(n => names.add(n));
   t.replace(new RegExp(`\\b(?:Student(?:'s)? Name|Student Information|Student|Child(?:'s)? Name|Name of Student)(?:\\s*:\\s*|[ \\t]+)(${NAME_TOKEN}(?:\\s+\\((?:${NAME_TOKEN})\\))?(?:\\s+${NAME_TOKEN}){0,2})`, 'g'),
-    (m, n) => { addName(names, n); return m; });
+    (m, n) => { if (!/^[A-Z]{1,3}$/.test(n.split(/\s+/)[0])) addName(names, n); return m; });
   if (!names.size) {
     // Unlabeled documents: the capitalised word that most often acts as the subject ("Henry will…", "Henry solves…")
     const tally = {};
