@@ -38,7 +38,7 @@ No build step: Vercel serves `public/` and runs the functions in `api/`.
 
 ### 2. Vercel
 
-1. In Vercel, choose **Add New → Project → Import** the `Incub8or-Labs/spedpilot` repository. If the org isn't listed, install the Vercel GitHub app for Incub8or-Labs.
+1. In Vercel, choose **Add New → Project → Import** the `Incub8or-Labs/sped-pilot` repository. If the org isn't listed, install the Vercel GitHub app for Incub8or-Labs.
 2. Leave **Framework Preset** as **Other**, with no build command. `vercel.json` sets the output folder to `public`.
 3. Add the environment variables from `.env.example`:
    - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
