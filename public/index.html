@@ -3048,7 +3048,12 @@ Accommodations: Extended time. Breaks.`;
   }
   async function refreshProfile() {
     profile = null;
-    if (sb && session) { const { data, error } = await sb.from('profiles').select('plan, plan_source, plan_expires_at, stripe_customer_id, subscription_status').eq('id', session.user.id).maybeSingle(); if (!error) profile = data; }
+    if (sb && session) {
+      let { data, error } = await sb.from('profiles').select('plan, plan_source, plan_expires_at, stripe_customer_id, subscription_status').eq('id', session.user.id).maybeSingle();
+      // Billing columns exist only after the billing migration; fall back to the basic plan fields.
+      if (error) ({ data, error } = await sb.from('profiles').select('plan, plan_source, plan_expires_at').eq('id', session.user.id).maybeSingle());
+      if (error) console.warn('profile read failed', error); else profile = data;
+    }
     const pro = !!(profile && profile.plan === 'pro' && (!profile.plan_expires_at || new Date(profile.plan_expires_at) > new Date()));
     S.plan = pro ? 'pro' : 'free'; save(); authReady = true;
     renderPlanCard(); renderProfileCard(); renderAIButton(); renderAcctBtns(); renderAccountBody();
