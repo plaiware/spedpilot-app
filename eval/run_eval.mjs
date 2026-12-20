@@ -2,7 +2,8 @@
 // SpedPilot auditor evaluation harness.
 //
 //   node eval/run_eval.mjs rules        score the current rule-based auditor (needs: npm i playwright)
-//   node eval/run_eval.mjs ai           redact → AI extraction → score   (needs ANTHROPIC_API_KEY)
+//   node eval/run_eval.mjs ai           redact → AI extraction → score   (needs GROQ_API_KEY or ANTHROPIC_API_KEY;
+//                                       pick with --provider groq|anthropic)
 //   node eval/run_eval.mjs replay       re-score saved AI responses in eval/ai-responses/ (no API calls)
 //   node eval/run_eval.mjs redaction    check that no answer-key PII survives redaction (offline)
 //
@@ -18,13 +19,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { redact, restore } from '../public/lib/redact.js';
-import { extractIEP, DEFAULT_MODEL } from '../lib/extract.js';
+import { extractIEP, extractIEPGroq, DEFAULT_MODEL, DEFAULT_GROQ_MODEL } from '../lib/extract.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const mode = args[0] || 'redaction';
 const opt = k => { const i = args.indexOf('--' + k); return i > -1 ? args[i + 1] : null; };
-const model = opt('model') || process.env.SPEDPILOT_MODEL || DEFAULT_MODEL;
+const provider = (opt('provider') || process.env.AI_PROVIDER || (process.env.GROQ_API_KEY && !process.env.ANTHROPIC_API_KEY ? 'groq' : 'anthropic')).toLowerCase();
+const model = opt('model') || (provider === 'groq' ? (process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL) : (process.env.SPEDPILOT_MODEL || DEFAULT_MODEL));
+const apiKey = provider === 'groq' ? process.env.GROQ_API_KEY : process.env.ANTHROPIC_API_KEY;
 const only = opt('only');
 
 const norm = s => String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ');
@@ -90,9 +93,9 @@ async function runRules() {
 }
 
 async function runAI(replay) {
-  const dir = path.join(HERE, 'ai-responses', model);
+  const dir = path.join(HERE, 'ai-responses', model.replace(/[\/]/g, '_'));
   fs.mkdirSync(dir, { recursive: true });
-  if (!replay && !process.env.ANTHROPIC_API_KEY) { console.error('Set ANTHROPIC_API_KEY first (or use: replay).'); process.exit(1); }
+  if (!replay && !apiKey) { console.error(`Set ${provider === 'groq' ? 'GROQ_API_KEY' : 'ANTHROPIC_API_KEY'} first (or use: replay).`); process.exit(1); }
   const rows = []; let inTok = 0, outTok = 0;
   for (const d of docs) {
     const r = redact(d.text);
@@ -103,7 +106,8 @@ async function runAI(replay) {
       if (replay) { if (!fs.existsSync(file)) throw new Error('no saved response'); data = JSON.parse(fs.readFileSync(file, 'utf8')).data; }
       else {
         if (leaks.length) throw new Error('redaction leaked ' + leaks.join(', ') + ' — not sent');
-        const out = await extractIEP(r.text, { apiKey: process.env.ANTHROPIC_API_KEY, model });
+        const out = provider === 'groq' ? await extractIEPGroq(r.text, { apiKey, model }) : await extractIEP(r.text, { apiKey, model });
+        if (provider === 'groq') await new Promise(ok => setTimeout(ok, 2500)); // stay under free-tier per-minute limits
         data = out.data; inTok += out.usage ? out.usage.input_tokens : 0; outTok += out.usage ? out.usage.output_tokens : 0;
         fs.writeFileSync(file, JSON.stringify({ model: out.model, usage: out.usage, data }, null, 1));
         process.stdout.write('.');
@@ -114,7 +118,7 @@ async function runAI(replay) {
   }
   const totals = report(`AI EXTRACTION (${model})`, rows, replay ? ' — replayed from saved responses' : '');
   if (!replay) console.log(`\nTokens used: ${inTok} in / ${outTok} out across ${docs.length} documents. Check current per-token prices to turn this into cost per scan.`);
-  fs.writeFileSync(path.join(HERE, `results-ai-${model}.json`), JSON.stringify({ when: new Date().toISOString(), model, totals, rows }, null, 1));
+  fs.writeFileSync(path.join(HERE, `results-ai-${model.replace(/[\/]/g, '_')}.json`), JSON.stringify({ when: new Date().toISOString(), model, totals, rows }, null, 1));
 }
 
 function runRedaction() {

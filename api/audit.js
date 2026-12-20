@@ -1,9 +1,9 @@
 // POST /api/audit — AI reading of an ALREADY-REDACTED IEP.
 // Requires a signed-in Pro account. Stores nothing and never logs document text.
 //
-// Env: ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
-//      optional: SPEDPILOT_MODEL, AI_MONTHLY_LIMIT (default 30), ALLOWED_ORIGIN
-import { extractIEP, DEFAULT_MODEL } from '../lib/extract.js';
+// Env: GROQ_API_KEY and/or ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+//      optional: AI_PROVIDER (groq|anthropic), GROQ_MODEL, SPEDPILOT_MODEL, AI_MONTHLY_LIMIT (default 30), ALLOWED_ORIGIN
+import { extractWithEnv, providerFromEnv } from '../lib/extract.js';
 import { residualPII } from '../public/lib/redact.js';
 import { getUser, rpc, bearer } from '../lib/supabase.js';
 
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   }
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'AI review isn’t set up on this server yet.' });
+  if (!providerFromEnv(process.env)) return res.status(503).json({ error: 'AI review isn’t set up on this server yet.' });
 
   // 1. Who is asking, and are they Pro?
   const user = await getUser(bearer(req)).catch(() => null);
@@ -42,9 +42,10 @@ export default async function handler(req, res) {
 
   // 4. Read the document
   try {
-    const out = await extractIEP(text, { apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.SPEDPILOT_MODEL || DEFAULT_MODEL });
+    const out = await extractWithEnv(text, process.env);
     return res.status(200).json({ data: out.data, model: out.model, usedThisMonth: used, limit });
   } catch (e) {
+    if (e && e.status === 429) return res.status(503).json({ error: 'The AI review is busy right now (free-tier limit reached). Try again later — the standard review still works.' });
     console.error('audit_failed', e && e.message ? e.message.slice(0, 160) : 'unknown');
     return res.status(502).json({ error: 'The AI review is unavailable right now. The standard review still works.' });
   }

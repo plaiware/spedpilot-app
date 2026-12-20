@@ -42,7 +42,10 @@ No build step: Vercel serves `public/` and runs the functions in `api/`.
 2. Leave **Framework Preset** as **Other**, with no build command. `vercel.json` sets the output folder to `public`.
 3. Add the environment variables from `.env.example`:
    - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-   - `ANTHROPIC_API_KEY` (optional; the AI review button stays hidden without it), plus `SPEDPILOT_MODEL` and `AI_MONTHLY_LIMIT`
+   - For the AI review (optional; the button stays hidden without a key), set **one** of:
+     - `GROQ_API_KEY`: free tier at console.groq.com. **Turn on Zero Data Retention** under Settings → Data Controls. The model defaults to `openai/gpt-oss-120b`; change it with `GROQ_MODEL`. Free-tier limits allow only a handful of reviews a day, which is fine for a beta.
+     - `ANTHROPIC_API_KEY`: paid, and more accurate in testing. Set the model with `SPEDPILOT_MODEL`.
+     - If both are set, `AI_PROVIDER=groq` or `anthropic` picks one. `AI_MONTHLY_LIMIT` caps reviews per account.
 4. Deploy. Every push to `main` deploys again, and pull requests get preview links.
 
 ### 3. Give someone Pro (until payments are connected)
@@ -78,7 +81,8 @@ For no end date (monthly, yearly or a scholarship), leave `plan_expires_at` empt
 npm test                     # self-test of the AI code path, plus the redaction check (offline)
 npm i -D playwright && npx playwright install chromium
 npm run eval:rules           # score the built-in rule-based IEP review
-ANTHROPIC_API_KEY=... npm run eval:ai   # score the AI reading on the same test IEPs
+GROQ_API_KEY=... node eval/run_eval.mjs ai --provider groq   # score Groq on the same test IEPs
+ANTHROPIC_API_KEY=... npm run eval:ai                       # score Claude
 ```
 
 The test IEPs in `eval/ieps/` are reconstructed public samples plus synthetic ones. The rule-based scores are optimistic because the rules were tuned on these files. Add real, redacted IEPs, especially Texas ARD documents, before comparing.
