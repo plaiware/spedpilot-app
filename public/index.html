@@ -1540,7 +1540,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let from = 0;
     for (let i = 0; i < t.length; i++) if (BOX_RE.test(t[i])) from = i + 1;
     const rest = t.slice(from);
-    const START = /\b(?:By|Given|When|During|After|Using|Across|Within|Upon|Throughout|While)\b|\b[A-Z][a-z]+\s+will\b/;
+    const START = /\bIn\s+\d+\s+(?:instructional\s+|school\s+|calendar\s+)?(?:weeks|days|months)\b|\b(?:By|Given|When|During|After|Using|Across|Within|Upon|Throughout|While)\b|\b[A-Z][a-z]+\s+will\b/;
     const m = rest.match(START);
     if (m && /\bwill\b/i.test(rest.slice(m.index))) return rest.slice(m.index).trim();
     return t.replace(new RegExp(BOX_RE.source, 'g'), ' ').replace(/\s+/g, ' ').trim();
@@ -1588,7 +1588,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const labelled = /^\s*(?:(?:measurable\s+)?(?:annual|short[- ]term)\s+)?(?:goal|objective|benchmark)s?\b|^\s*area of need|^\s*[A-Z][A-Za-z/&(),' -]{1,45}:\s/i.test(t);
     let out = t;
     if (labelled) {
-      const m = t.match(/\b(?:By|Given|When|During|After|Using|Across|Within|Upon|Throughout|While|With|In order to)\b|\b[A-Z][a-z]+\s+will\b|\b(?:she|he|they|the student|student)\s+will\b/);
+      const m = t.match(/\bIn\s+\d+\s+(?:instructional\s+|school\s+|calendar\s+)?(?:weeks|days|months)\b|\b(?:By|Given|When|During|After|Using|Across|Within|Upon|Throughout|While|With|In order to)\b|\b[A-Z][a-z]+\s+will\b|\b(?:she|he|they|the student|student)\s+will\b/);
       if (m && m.index > 0 && m.index <= 90) out = t.slice(m.index).trim();
     }
     if (isObj) OBJ_SET.add(out);
@@ -1600,16 +1600,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function audit(text, profile) {
     const t = normalizeServiceTables(String(text || ''));
-    const sents = splitSentences(t).map(cleanGoalText).map(stripGoalLabel);
+    const sents0 = splitSentences(t).map(cleanGoalText).map(stripGoalLabel);
+    const sents = [];
+    sents0.forEach(x => {
+      const prev = sents[sents.length - 1];
+      if (prev && /\bwill\b/i.test(prev) && x.length < 140 && /^(?:[A-Z][a-z]+|she|he|they|the student|student)\s+will\s+(?:be successful|do (?:so|this)|meet (?:this|the) (?:goal|criteria))\b/i.test(x)) sents[sents.length - 1] = prev.replace(/\s*$/, ' ') + x;
+      else sents.push(x);
+    });
     const findings = [], strengths = [];
     const MEAS = /(\d+\s*%|\d+\s*percent|\d+\s*(out of|of|\/)\s*\d+|\d+\s*(trials|opportunities|words|wpm|wcpm|correct|times|consecutive|sessions|probes|days|minutes|seconds|steps|prompts|errors|exchanges|occasions|data (collection )?points|items|problems|questions|sentences|paragraphs|job types|applications)|\b(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty)\s+(minutes|consecutive|trials|opportunities|exchanges|times|days|weeks|sessions|questions|sentences|paragraphs|job types|steps))/i;
     const NOT_GOAL = /^(progress|services?|accommodations?|this|it|data|the (team|school|district|teacher|iep|plan)|teachers?|staff|parents?|we|you)\b/i;
-    const goalSents = dedupeGoals(sents.filter(s => /\bwill\b/i.test(s) && s.length < 450 && !NOT_GOAL.test(s.replace(/^(?:(?:measurable\s+)?(?:annual|short[- ]term)\s+)?(goal|objective|benchmark)\s*#?\d*\s*[:.)-]\s*/i, '')) && !isFormBoilerplate(s) && !PS_SET.has(s) && !/(post-?secondary|after (high school|graduation|graduating|exiting)|within one year of (exiting|graduat|leaving)|upon graduation)/i.test(s) && (/(goal|objective|benchmark|annual)/i.test(s) || /^(the student|student|she|he|they|[A-Z][a-z]+)\s+will\b/.test(s) || /^(by|given|with|when|during|after|across|within|using)\b/i.test(s))));
+    const goalSents = dedupeGoals(sents.filter(s => /\bwill\b/i.test(s) && s.length < 450 && !NOT_GOAL.test(s.replace(/^(?:(?:measurable\s+)?(?:annual|short[- ]term)\s+)?(goal|objective|benchmark)\s*#?\d*\s*[:.)-]\s*/i, '')) && !isFormBoilerplate(s) && !PS_SET.has(s) && !/(post-?secondary|after (high school|graduation|graduating|exiting)|within one year of (exiting|graduat|leaving)|upon graduation)/i.test(s) && (/(goal|objective|benchmark|annual)/i.test(s) || /^(the student|student|she|he|they|[A-Z][a-z]+)\s+will\b/.test(s) || /^(by|given|with|when|during|after|across|within|using)\b/i.test(s) || /^in\s+\d+\s+(?:instructional\s+|school\s+|calendar\s+)?(?:weeks|days|months)\b/i.test(s))));
     // context = the goal plus the next lines that describe it (e.g. "Evaluation method: …", "Target date: …")
-    const ctxOf = g => { const i = sents.indexOf(g); if (i < 0) return g; let c = g; for (let j = i + 1; j < Math.min(sents.length, i + 4); j++) { if (goalSents.includes(sents[j]) || /^(goal|objective|area of need|annual goal)\b/i.test(sents[j])) break; c += ' ' + sents[j]; } return c; };
+    const ctxOf = g => { const i = sents.indexOf(g); if (i < 0) return g; let c = g; for (let j = i + 1; j < Math.min(sents.length, i + 9); j++) { if (goalSents.includes(sents[j]) || /^(goal|objective|area of need|annual goal|measurable annual goal|short[- ]term objective)\b/i.test(sents[j])) break; c += ' ' + sents[j]; } return c; };
     const nonMeas = goalSents.filter(s => !MEAS.test(ctxOf(s).replace(/_{2,}/g, '')));
     const VAGUE = /\bwill\s+(improve|increase|work on|develop|demonstrate (an )?(understanding|growth|improvement)|be exposed|participate|make (adequate )?progress|show (growth|improvement)|continue to|try to|be (more|better))/i;
-    const vague = goalSents.filter(s => (VAGUE.test(s) && !MEAS.test(s)) || /\bwill be successful\b/i.test(s));
+    const vague = goalSents.filter(s => (VAGUE.test(s) && !MEAS.test(s)) || (/\bwill be successful\b/i.test(s) && (s.match(/\bwill\b/gi) || []).length < 2));
 
     if (goalSents.length && nonMeas.length) findings.push({ sev: 'high', title: nonMeas.length + ' goal' + (nonMeas.length > 1 ? 's' : '') + ' can\u2019t be measured', what: 'These goals have no number, percentage, or count to show when they\u2019re met.', why: 'IDEA requires measurable annual goals (34 CFR §300.320(a)(2)). Without a number, nobody can prove progress — or lack of it.', ask: 'How exactly will we measure this goal, and what number counts as “met”?', snippets: nonMeas.slice(0, 12) });
     else if (goalSents.length) strengths.push(goalSents.length + ' goal statement' + (goalSents.length > 1 ? 's' : '') + ' include numbers or criteria');
@@ -1621,7 +1627,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!goalSents.length && t.length > 200) findings.push({ sev: 'med', title: 'No clear annual goals found', what: 'SpedPilot couldn\u2019t find sentences that read like goals (“will …”).', why: 'Every IEP needs measurable annual goals. If this is an evaluation report or 504 plan, that\u2019s expected.', ask: 'Where are the annual goals, and how do they connect to the evaluation results?', snippets: [] });
 
     const SERVICE = /(speech|language therapy|occupational therapy|\bOT\b|physical therapy|\bPT\b|counsel|specially designed instruction|\bSDI\b|resource (room|class|support)|special education (services|instruction)|related services|social work|behavior (support|intervention) services|direct instruction)/i;
-    const TIME = /\d+\s*(minutes?|mins?|hours?|hrs?)\b/i;
+    const TIME = /\d+[\s-]*(minutes?|mins?|hours?|hrs?)\b/i;
     const serviceSents = sents.filter(s => SERVICE.test(s) && s.split(/\s+/).length > 3 && !/^[A-Z\s&/-]+$/.test(s) && !/^(special education|related) services:?$/i.test(s));
     const timedServices = serviceSents.filter(s => TIME.test(s));
     if (serviceSents.length && !TIME.test(t)) findings.push({ sev: 'high', title: 'No service minutes listed', what: 'Services are mentioned, but there are no minutes or hours anywhere.', why: 'The IEP must state the amount, frequency, location and duration of each service (34 CFR §300.320(a)(7)). Without minutes, services can quietly shrink.', ask: 'How many minutes per week of each service, in what setting, and who provides it?', snippets: serviceSents.slice(0, 3) });
@@ -1629,15 +1635,16 @@ document.addEventListener('DOMContentLoaded', function () {
       const ROLE = /\b(parent|teacher|district representative|administrator|principal|interpreter|pathologist|diagnostician|case manager|individual\(?s\)? with knowledge|provider of the student)\b/gi;
       const notAService = s => (s.match(ROLE) || []).length >= 2 || /individual\(?s\)? with knowledge|special expertise/i.test(s)
         || /\(\d{3}\)\s*\d{3}-\d{4}|\b[PF]:\s*\(?\d{3}|\b[A-Z]{2}\s+\d{5}(-\d{4})?\b|\b(ISD|CISD|USD)\b\s+\d+\s/.test(s)
-        || /\b(qualif(y|ies|ied)|eligib\w*|FIE|full (and )?individual|initial evaluation|disability (category|condition))\b/i.test(s)
+        || /\b(qualif(y|ies|ied)|eligib\w*|FIE|full (and )?individual|initial evaluation|disability (category|condition)|determine|consultation was held)\b/i.test(s)
+        || /\b(primary|secondary) disability\b|\bservices?:\s*\d+\s*-|\bservice group\b|\bPEIMS\b|\bduration of\b|\b(?:X\s+){2,}|\b(OT|PT|SLP) (support|collab)\b/i.test(s) || goalSents.includes(s)
         || s.length > 300;
-      const untimed = serviceSents.filter(s => !TIME.test(s) && !notAService(s) && !/(evaluat|assess|report|refer|\b(receives?|needs?|because|is served|participat|removed|considered)\b)/i.test(s) && !(!/\d/.test(s) && /\b(frequency|location|provider|duration|begin|end)\b/i.test(s)) && !/^(eligibility|disability|primary disability|classification|area of need|goal\b|[IVX]+\.\s)/i.test(s) && !/\bgoal (number|focus)\b|%|percent|accura|percentile|scored?\b|grade level|baseline/i.test(s) && !/:\s*$/.test(s) && !(!/\d/.test(s) && s.split(/\s+/).every(w => /^([A-Z0-9(]|and$|of$|for$|in$|the$|to$|&$|\/)/.test(w))));
+      const untimed = [...new Set(serviceSents)].filter(s => !TIME.test(s) && !notAService(s) && !/(evaluat|assess|report|refer|\b(receives?|needs?|because|is served|participat|removed|considered)\b)/i.test(s) && !(!/\d/.test(s) && /\b(frequency|location|provider|duration|begin|end)\b/i.test(s)) && !/^(eligibility|disability|primary disability|classification|area of need|goal\b|[IVX]+\.\s)/i.test(s) && !/\bgoal (number|focus)\b|%|percent|accura|percentile|scored?\b|grade level|baseline/i.test(s) && !/:\s*$/.test(s) && !(!/\d/.test(s) && s.split(/\s+/).every(w => /^([A-Z0-9(]|and$|of$|for$|in$|the$|to$|&$|\/)/.test(w))));
       if (untimed.length) findings.push({ sev: 'med', title: 'Some services have no minutes', what: 'A few services are listed without an amount of time.', why: 'Each service needs its own frequency and duration so you can tell if it\u2019s being delivered.', ask: 'Can we write the minutes per week next to every service?', snippets: untimed.slice(0, 3) });
       else strengths.push('Services list specific minutes');
     } else if (timedServices.length) strengths.push('Services list specific minutes');
     else if (t.length > 200) findings.push({ sev: 'med', title: 'No services section found', what: 'SpedPilot didn\u2019t find special education or related services.', why: 'An IEP must list the services the school will provide. A 504 plan lists accommodations and may list services.', ask: 'What services will my child receive, and how often?', snippets: [] });
 
-    const asNeeded = sents.filter(s => /(as needed|as appropriate|when necessary|if needed|at (the )?teacher('s)? discretion|as determined by (the )?(teacher|staff)|when appropriate)/i.test(s));
+    const asNeeded = sents.filter(s => !goalSents.includes(s) && /(as needed|as appropriate|when necessary|if needed|at (the )?teacher('s)? discretion|as determined by (the )?(teacher|staff)|when appropriate)/i.test(s));
     if (asNeeded.length) findings.push({ sev: 'med', title: '“As needed” language', what: 'Supports that happen “as needed” or “at teacher discretion” may rarely happen at all.', why: 'Supports should say when and how they\u2019re triggered, so everyone knows what\u2019s required.', ask: 'Who decides when it\u2019s “needed”, and how will I know it was provided?', snippets: asNeeded.slice(0, 3) });
 
     const hasBaseline = /(baseline|present levels?|PLAAFP|PLAFP|PLEP|PLOP|current (level|performance|functioning)|level of (academic|functional) (achievement|performance)|is currently|currently (reads|scores|performs|is able|can|writes|completes|demonstrates|uses|leaves|elopes|requires|needs)|at this time,? \w+ (is|can|does)|data (shows|indicates|collected)|according to (the )?(data|teacher|evaluation|FIE|assessment))/i.test(t);
@@ -1779,6 +1786,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (m) return { kind: m[2] ? 'monthYear' : 'month', text: m[0].replace(/^(by|before|no later than)\s+/i, ''), month: monthIndex(m[1]), year: m[2] ? Number(m[2]) : null };
     m = g.match(/\b(?:by|before|within)\s+((?:her|his|their|the|the student'?s|[A-Z][a-z]+'s)\s+(?:next\s+)?(?:annual\s+)?(?:ARD|IEP|review|annual review)(?:\s+(?:meeting|committee meeting|date))?|(?:one|1|a) (?:calendar |school )?year|the (?:IEP|ARD) (?:year|period))\b/i);
     if (m) return { kind: 'phrase', annual: true, text: m[1] };
+    m = g.match(/\b(?:in|within)\s+(\d+\s+(?:instructional\s+|school\s+|calendar\s+)?(?:weeks|days|months))\b/i);
+    if (m) return { kind: 'phrase', text: m[1] };
     m = g.match(/\b(?:by|before)\s+(the end of (?:the )?(?:\d{4}[-–]\d{2,4} )?(?:school year|IEP (?:year|period)|(?:first|second|third|fourth|1st|2nd|3rd|4th) (?:quarter|grading period|semester|nine weeks)|(?:fall|spring) semester|this IEP))/i);
     if (m) return { kind: 'phrase', text: m[1] };
     return null;

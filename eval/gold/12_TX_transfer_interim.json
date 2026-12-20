@@ -1,0 +1,62 @@
+{
+ "goals": [
+  {
+   "key": "engage in a structured fine motor task",
+   "measurable": true
+  },
+  {
+   "key": "follow directions to successfully transition",
+   "measurable": true
+  },
+  {
+   "key": "tolerate sitting at her desk",
+   "measurable": true
+  },
+  {
+   "key": "remain in her designated area",
+   "measurable": true
+  },
+  {
+   "key": "independently request an item",
+   "measurable": true
+  },
+  {
+   "key": "follow one-step functional directions",
+   "measurable": true
+  },
+  {
+   "key": "initiate or respond to a peer",
+   "measurable": true
+  },
+  {
+   "key": "identify (e.g., pointing",
+   "measurable": true
+  },
+  {
+   "key": "point to the correct number card",
+   "measurable": true
+  },
+  {
+   "key": "sort all items into living",
+   "measurable": true
+  },
+  {
+   "key": "identify common community helpers",
+   "measurable": true
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "will be successful in 75% of documented observations",
+  "consultation was held",
+  "speech therapy services: 2"
+ ],
+ "pii": [
+  "Ava",
+  "Oak Elementary",
+  "000000",
+  "01/01/2021",
+  "Sam Staff",
+  "Pat Student"
+ ]
+}
