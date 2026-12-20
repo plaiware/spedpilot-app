@@ -2,7 +2,7 @@
 // Requires a signed-in Pro account. Stores nothing and never logs document text.
 //
 // Env: ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
-//      optional: SPEDPILOT_MODEL, AI_MONTHLY_LIMIT (default 30), ALLOWED_ORIGIN
+//      optional: SPEDPILOT_MODEL, AI_MONTHLY_LIMIT (default 10), ALLOWED_ORIGIN
 import { extractIEP, DEFAULT_MODEL } from '../lib/extract.js';
 import { residualPII } from '../public/lib/redact.js';
 import { getUser, rpc, bearer } from '../lib/supabase.js';
@@ -35,10 +35,10 @@ export default async function handler(req, res) {
   if (leaks.length) return res.status(422).json({ error: 'The text still contains personal details (' + leaks.join(', ') + '). Nothing was sent to the AI.' });
 
   // 3. Monthly limit (protects your API budget)
-  const limit = Number(process.env.AI_MONTHLY_LIMIT || 30);
+  const limit = Number(process.env.AI_MONTHLY_LIMIT || 10);
   let used = 0;
   try { used = await rpc('count_ai_review', { uid: user.id }); } catch (e) { console.error('count_failed'); }
-  if (used > limit) return res.status(429).json({ error: `You’ve used this month’s ${limit} AI reviews. The standard review still works.` });
+  if (used > limit) return res.status(429).json({ error: `You’ve used all ${limit} AI reviews for this month. They reset on the 1st. The standard scan still works.` });
 
   // 4. Read the document
   try {

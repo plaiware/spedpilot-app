@@ -60,13 +60,13 @@ For no end date (monthly, yearly or a scholarship), leave `plan_expires_at` empt
 
 | Feature | Enforced by |
 |---|---|
-| AI review | **Server.** Requires a signed-in Pro account, has a monthly cap (`AI_MONTHLY_LIMIT`), and refuses text with leftover contact details. |
+| AI review | **Server.** Requires a signed-in Pro account, has a monthly cap (`AI_MONTHLY_LIMIT`, default 10 per account), and refuses text with leftover contact details. |
 | Other Pro tools (corrected goals, progress tracker, Case Binder tools, meeting agenda) | **Browser only**, honor system. They run on the device with no server, so a determined user could unlock them. That's acceptable for now: nothing costs you money and no one else's data is exposed. |
 
 ## Still to do before launch
 
 - **Payments.** Stripe Checkout plus a webhook (`api/stripe-webhook.js`) that sets `plan`, `plan_source` and `plan_expires_at` with the service-role key. Then fill in `checkoutUrl` in `PLAN_CONFIG` in `public/index.html`.
-- **Monthly reset** of AI review counts: a Vercel Cron or Supabase scheduled job running `select public.reset_monthly_ai_reviews();`.
+- **Monthly reset** of AI review counts: a Vercel Cron (`vercel.json`) calls `/api/cron/reset-ai-reviews` on the 1st of each month. Optionally set `CRON_SECRET` in Vercel to lock it down.
 - **Privacy policy and terms pages**, covering what's stored (email and plan), what's sent for AI review (redacted text only, not kept) and the not-legal-advice disclaimer.
 - **Review by a Texas special education attorney** of the legal wording and complaint drafts.
 - **Custom SMTP** for sign-in emails (see step 1).
