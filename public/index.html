@@ -3172,7 +3172,16 @@ Accommodations: Extended time. Breaks.`;
     if (!e.target.matches('[data-form="magic"]')) return; e.preventDefault();
     const email = ($('#acctEmail') || {}).value || ''; if (!sb || !email) return;
     const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
-    toast(error ? 'Couldn’t send the link. Check the email address and try again.' : 'Check your email for a sign-in link.');
+    if (error) console.warn('sign-in link error', error);
+    const em = error ? String(error.message || error.error_description || error.code || error.status || 'unknown error') : '';
+    const why = !error ? '' : /rate limit|too many|security purposes|after \d+ seconds/i.test(em) ? 'Too many sign-in emails were sent. Wait a few minutes and try again.'
+      : /signups? not allowed|signup.*disabled/i.test(em) ? 'New accounts are switched off in Supabase (Allow new users to sign up).'
+      : /invalid api key|no api key|apikey/i.test(em) ? 'The site’s Supabase key looks wrong. Check SUPABASE_ANON_KEY in Vercel.'
+      : /email.*(provider|logins?).*disabled|provider is not enabled/i.test(em) ? 'Email sign-in is switched off in Supabase.'
+      : /invalid.*email|validate email|email address .* is invalid/i.test(em) ? 'That email address doesn’t look right.'
+      : /error sending|smtp|confirmation email|magic link email/i.test(em) ? 'Supabase couldn’t send the email (email settings problem).'
+      : /captcha/i.test(em) ? 'Supabase is asking for a captcha (turn off CAPTCHA protection in Supabase for now).' : '';
+    toast(error ? 'Couldn’t send the link. ' + (why || 'Details: ' + em) : 'Check your email for a sign-in link.');
     if (!error) { const b = $('#acctBody'); if (b) { b.innerHTML = `<p class="text-sm text-slate-700 mt-3">We sent a sign-in link to <b data-no-i18n>${esc(email.trim())}</b>. Open it on this device to finish signing in.</p>`; } }
   });
   async function signOut() { if (sb) await sb.auth.signOut(); session = null; closeAccount(); await refreshProfile(); toast('Signed out'); }
