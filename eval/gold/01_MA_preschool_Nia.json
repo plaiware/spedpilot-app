@@ -1,0 +1,26 @@
+{
+ "goals": [
+  {
+   "key": "identify 4 of 5 feelings",
+   "measurable": true
+  },
+  {
+   "key": "use 5-6 word sentences",
+   "measurable": true
+  },
+  {
+   "key": "produce /f/, /b/, /d/, /v/",
+   "measurable": true
+  }
+ ],
+ "objectives": [
+  "identify happy and sad"
+ ],
+ "not_goals": [
+  "progress reports will be provided every 10 weeks",
+  "nia wants to learn to dance"
+ ],
+ "pii": [
+  "Nia"
+ ]
+}

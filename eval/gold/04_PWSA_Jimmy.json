@@ -1,0 +1,29 @@
+{
+ "goals": [
+  {
+   "key": "answer literal and inferential questions",
+   "measurable": true
+  },
+  {
+   "key": "write a two-paragraph text-based response",
+   "measurable": true
+  },
+  {
+   "key": "solve 10 algebra problems",
+   "measurable": true
+  },
+  {
+   "key": "participate in a conversation of at least six exchanges",
+   "measurable": true
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "attend college for early childhood",
+  "written progress reports will be provided"
+ ],
+ "pii": [
+  "Jimmy",
+  "James"
+ ]
+}

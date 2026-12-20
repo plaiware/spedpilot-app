@@ -1,0 +1,21 @@
+{
+ "goals": [
+  {
+   "key": "improve reading skills",
+   "measurable": false
+  },
+  {
+   "key": "work on math facts",
+   "measurable": false
+  },
+  {
+   "key": "demonstrate appropriate behavior",
+   "measurable": false
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "progress will be monitored by teacher observation"
+ ],
+ "pii": []
+}

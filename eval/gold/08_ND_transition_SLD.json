@@ -1,0 +1,22 @@
+{
+ "goals": [
+  {
+   "key": "improve reading comprehension using scanning",
+   "measurable": true
+  },
+  {
+   "key": "research landscaping careers",
+   "measurable": true
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "receive on-the-job training",
+  "work full time for a local landscaping",
+  "written progress reports will be provided",
+  "completed reports will be placed"
+ ],
+ "pii": [
+  "SAMPLE1"
+ ]
+}

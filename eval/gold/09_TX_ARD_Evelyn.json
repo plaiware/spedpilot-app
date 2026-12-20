@@ -1,0 +1,25 @@
+{
+ "goals": [
+  {
+   "key": "will be successful in 75%",
+   "measurable": false
+  },
+  {
+   "key": "remain in her designated area",
+   "measurable": true
+  },
+  {
+   "key": "improve her expressive language skills",
+   "measurable": false
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "periodic reports on the progress"
+ ],
+ "pii": [
+  "Evelyn",
+  "Smith",
+  "Oak Elementary"
+ ]
+}

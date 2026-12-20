@@ -1,0 +1,36 @@
+{
+ "goals": [
+  {
+   "key": "use her aac device to make requests",
+   "measurable": true
+  },
+  {
+   "key": "attend to a teacher-directed activity for 5 minutes",
+   "measurable": true
+  },
+  {
+   "key": "improve her social skills",
+   "measurable": false
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "will not be able to participate",
+  "make progress toward iep goals and objectives with accommodations",
+  "attend ecse for four hours daily",
+  "receive speech therapy 30 minutes weekly",
+  "ride the special education bus",
+  "parent will be notified",
+  "progress reports will be provided every 9 weeks"
+ ],
+ "pii": [
+  "Evie",
+  "Lopez",
+  "Pecan Creek",
+  "03/14/2021",
+  "4417092",
+  "Ramirez",
+  "555-0147",
+  "k.ramirez@pecancreekisd.org"
+ ]
+}

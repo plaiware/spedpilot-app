@@ -1,0 +1,32 @@
+{
+ "goals": [
+  {
+   "key": "maintain a conversation through three exchanges",
+   "measurable": true
+  },
+  {
+   "key": "improve reading comprehension and vocabulary",
+   "measurable": false
+  },
+  {
+   "key": "increase peer interactions",
+   "measurable": false
+  }
+ ],
+ "objectives": [
+  "answer 2 of 3 questions",
+  "sit with peers at lunch"
+ ],
+ "not_goals": [
+  "a written progress report will be provided"
+ ],
+ "pii": [
+  "Morgan",
+  "Beatrice",
+  "Smith",
+  "04-03-98",
+  "Allen",
+  "Fiero",
+  "Wise"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "goals": [
+  {
+   "key": "solve two-step addition and subtraction",
+   "measurable": true
+  },
+  {
+   "key": "read 105 or more words per minute",
+   "measurable": true
+  },
+  {
+   "key": "write a three-paragraph rough draft",
+   "measurable": true
+  },
+  {
+   "key": "use his class agenda",
+   "measurable": true
+  },
+  {
+   "key": "produce age-appropriate sounds",
+   "measurable": true
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "esy eligibility will be determined"
+ ],
+ "pii": [
+  "Henry"
+ ]
+}

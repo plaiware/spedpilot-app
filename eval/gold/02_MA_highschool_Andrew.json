@@ -1,0 +1,34 @@
+{
+ "goals": [
+  {
+   "key": "decode and comprehend two-syllable",
+   "measurable": true
+  },
+  {
+   "key": "add and subtract money",
+   "measurable": true
+  },
+  {
+   "key": "perform daily living skills",
+   "measurable": true
+  },
+  {
+   "key": "use calming strategies",
+   "measurable": true
+  },
+  {
+   "key": "hold a conversation with a familiar peer",
+   "measurable": true
+  }
+ ],
+ "objectives": [],
+ "not_goals": [
+  "pursue a vocational certificate",
+  "obtain a paid internship",
+  "live as independently as possible",
+  "progress reports will be sent quarterly"
+ ],
+ "pii": [
+  "Andrew"
+ ]
+}
