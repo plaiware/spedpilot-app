@@ -5,7 +5,7 @@
 //      optional: SPEDPILOT_MODEL, AI_MONTHLY_LIMIT (default 10), ALLOWED_ORIGIN
 import { extractIEP, DEFAULT_MODEL } from '../lib/extract.js';
 import { residualPII } from '../public/lib/redact.js';
-import { getUser, rpc, bearer } from '../lib/supabase.js';
+import { getUser, rpc, bearer, updateProfile } from '../lib/supabase.js';
 
 const MAX_CHARS = 120000;
 
@@ -38,7 +38,9 @@ export default async function handler(req, res) {
   const limit = Number(process.env.AI_MONTHLY_LIMIT || 10);
   let used = 0;
   try { used = await rpc('count_ai_review', { uid: user.id }); } catch (e) { console.error('count_failed'); }
-  if (used > limit) return res.status(429).json({ error: `You’ve used all ${limit} AI reviews for this month. They reset on the 1st. The standard scan still works.` });
+  // Count only real reviews: refund the slot when we refuse or the AI call fails.
+  const refund = async (to) => { try { await updateProfile(`id=eq.${user.id}`, { ai_reviews_month: Math.max(0, to) }); } catch (e) { console.error('refund_failed'); } };
+  if (used > limit) { await refund(limit); return res.status(429).json({ error: `You’ve used all ${limit} AI reviews for this month. They reset on the 1st. The standard scan still works.` }); }
 
   // 4. Read the document
   try {
@@ -47,6 +49,7 @@ export default async function handler(req, res) {
   } catch (e) {
     const msg = e && e.message ? String(e.message) : 'unknown';
     console.error('audit_failed', msg.slice(0, 200));
+    if (used > 0) await refund(used - 1);
     // Tell the parent something useful, and give the site owner the reason (no document text is included).
     const why = /credit balance|billing|payment/i.test(msg) ? 'billing'
       : /\b401\b|invalid x-api-key|authentication/i.test(msg) ? 'api_key'
