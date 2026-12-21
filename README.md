@@ -93,8 +93,8 @@ Checkout stays off until every Stripe value below is set. Start in **test mode**
 
 1. **Database:** run `supabase/migrations/0002_billing.sql` in the Supabase SQL Editor.
 2. **Products:** in Stripe (test mode), create three prices:
-   - Case Pass: $25, **one-time**. It gives 90 days of Pro; buying again adds another 90 days.
-   - Monthly: $9.99, **recurring monthly**.
+   - Case Pass: $49, **one-time**. It gives 90 days of Pro; buying again adds another 90 days.
+   - Monthly: $15, **recurring monthly**.
    - Annual: $79, **recurring yearly**.
 3. **Webhook:** Developers → Webhooks → add endpoint `https://spedpilot-app.vercel.app/api/stripe-webhook` with events
    `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy its signing secret.
