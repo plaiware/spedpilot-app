@@ -50,12 +50,14 @@ export default async function handler(req, res) {
     // Tell the parent something useful, and give the site owner the reason (no document text is included).
     const why = /credit balance|billing|payment/i.test(msg) ? 'billing'
       : /\b401\b|invalid x-api-key|authentication/i.test(msg) ? 'api_key'
-      : /\b404\b|not_found|model/i.test(msg) ? 'model'
+      : /max_tokens|maximum allowed|too many tokens|prompt is too long/i.test(msg) ? 'limits'
+      : /\b404\b|not_found|model[^.]{0,40}(not found|does not exist|invalid|not available)|(invalid|unknown) model/i.test(msg) ? 'model'
       : /\b(429|529)\b|overloaded|rate/i.test(msg) ? 'busy'
       : /abort|timed? ?out/i.test(msg) ? 'timeout'
       : /cut off|max_tokens/i.test(msg) ? 'too_long' : 'other';
     const text = { billing: 'The AI review is paused: the site’s Claude API account is out of credits.', api_key: 'The AI review isn’t set up correctly (the Claude API key was rejected).',
       model: 'The AI review isn’t set up correctly (the AI model name wasn’t recognized).', busy: 'The AI service is busy right now. Try again in a minute.',
+      limits: 'The AI review isn’t set up correctly (a length setting is too high for this AI model).',
       timeout: 'The AI took too long to read this document. Try again, or paste just the goals and services pages.', too_long: 'This document is too long for one AI pass. Paste just the goals and services pages.',
       other: 'The AI review is unavailable right now.' }[why];
     return res.status(502).json({ error: text + ' The standard scan still works.', reason: why, detail: msg.replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 160) });
