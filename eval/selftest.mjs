@@ -8,7 +8,7 @@ import { buildRequest, extractIEP, RECORD_TOOL } from '../lib/extract.js';
 const text = fs.readFileSync(new URL('./ieps/11_traps_from_bug_reports.txt', import.meta.url), 'utf8');
 const r = redact(text);
 const body = buildRequest(r.text);
-assert.equal(body.tool_choice.name, 'record_iep');
+assert.equal(body.tool_choice.type, 'auto'); assert.equal(body.tools[0].name, 'record_iep');
 assert.ok(!/Evie|Lopez|Ramirez|4417092|555-0147/.test(JSON.stringify(body)), 'request must not contain PII');
 
 const mock = async (url, init) => {
