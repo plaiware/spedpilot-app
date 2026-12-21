@@ -1,0 +1,9 @@
+504 Plan
+Student: Sam Ortiz, Grade 2
+Condition: Type 1 diabetes, which affects the major life activity of eating and the endocrine system.
+Accommodations:
+- Student may eat snacks in class.
+- Student may go to the restroom.
+- Student may check blood sugar.
+Review: annually.
+Information reviewed: physician's orders.
