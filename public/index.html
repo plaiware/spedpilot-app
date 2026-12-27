@@ -280,6 +280,7 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 
+<style>[data-goto="compare"],[data-goto="timelines"],[data-goto="laws"]{display:none!important}</style>
 </head>
 <body class="min-h-screen">
 
@@ -812,10 +813,7 @@
       <div class="card p-4 feat-slide"><i data-lucide="scan-search" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">IEP Auditor</p><p class="text-xs text-slate-500 mt-1">Red flags and corrected goals</p></div>
       <div class="card p-4 feat-slide"><i data-lucide="calendar-check" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Meeting prep</p><p class="text-xs text-slate-500 mt-1">Checklist, agenda and follow-up</p></div>
       <div class="card p-4 feat-slide"><i data-lucide="mail" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Letters &amp; emails</p><p class="text-xs text-slate-500 mt-1">Evaluations, IEEs, PWN, meetings</p></div>
-      <div class="card p-4 feat-slide"><i data-lucide="calendar-clock" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Deadlines &amp; rights</p><p class="text-xs text-slate-500 mt-1">Your state's timelines, counted</p></div>
       <div class="card p-4 feat-slide"><i data-lucide="message-circle" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Advocate chat</p><p class="text-xs text-slate-500 mt-1">Ask by typing or by voice</p></div>
-      <div class="card p-4 feat-slide"><i data-lucide="trending-up" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Goal progress</p><p class="text-xs text-slate-500 mt-1">Spot stalled goals early</p></div>
-      <div class="card p-4 feat-slide"><i data-lucide="library" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Law Library</p><p class="text-xs text-slate-500 mt-1">IDEA, 504 and state rules</p></div>
       <div class="card p-4 feat-slide"><i data-lucide="scale" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Complaints &amp; mediation</p><p class="text-xs text-slate-500 mt-1">Drafts for every formal path</p></div>
       <div class="card p-4 feat-slide"><i data-lucide="briefcase" class="w-5 h-5 text-indigo-600"></i><p class="font-semibold text-slate-900 mt-2 text-sm">Case Binder</p><p class="text-xs text-slate-500 mt-1">Evidence timeline &amp; exhibit packet</p></div>
     </div>
@@ -842,9 +840,9 @@
       <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Free to understand your rights. Pro when you need more.</h2>
       <div class="grid md:grid-cols-3 gap-5 mt-8">
         <div class="card p-6"><p class="font-bold text-slate-900 text-lg">Free</p><p class="text-3xl font-extrabold text-slate-900 mt-1">$0</p>
-          <ul class="text-sm text-slate-600 space-y-1.5 mt-4"><li>✓ Advocate chat (type or speak)</li><li>✓ Deadlines, rights &amp; Law Library</li><li>✓ All letters and complaint drafts</li><li>✓ One IEP scan with red flags</li><li>✓ Case Binder timeline from one document</li><li>✓ Meeting checklist and notes</li></ul></div>
+          <ul class="text-sm text-slate-600 space-y-1.5 mt-4"><li>✓ Advocate chat (type or speak)</li><li>✓ All letters and complaint drafts</li><li>✓ One IEP scan with red flags</li><li>✓ Case Binder timeline from one document</li><li>✓ Meeting checklist and notes</li></ul></div>
         <div class="card p-6" style="border-top:6px solid var(--marker)"><p class="font-bold text-slate-900 text-lg">Pro</p><p class="text-3xl font-extrabold text-slate-900 mt-1" id="landingProPrice"></p><p class="text-xs text-slate-500" id="landingProAlt"></p>
-          <ul class="text-sm text-slate-600 space-y-1.5 mt-4"><li>✓ Everything in Free</li><li>✓ Unlimited IEP scans</li><li>✓ AI review (beta): 10 per month</li><li>✓ All corrected goals and wording</li><li>✓ Meeting agenda and follow-up email</li><li>✓ Progress tracker</li><li>✓ Full Case Binder: complaint builder, exhibit packet, services owed, discipline days</li></ul></div>
+          <ul class="text-sm text-slate-600 space-y-1.5 mt-4"><li>✓ Everything in Free</li><li>✓ Unlimited IEP scans</li><li>✓ AI review (beta): 10 per month</li><li>✓ All corrected goals and wording</li><li>✓ Meeting agenda and follow-up email</li><li>✓ Full Case Binder: complaint builder, exhibit packet, services owed, discipline days</li></ul></div>
         <div class="card p-6"><p class="font-bold text-slate-900 text-lg">Case Pass</p><p class="text-3xl font-extrabold text-slate-900 mt-1" id="landingPassPrice"></p><p class="text-xs text-slate-500">one time · 3 months of Pro</p>
           <ul class="text-sm text-slate-600 space-y-1.5 mt-4"><li>✓ Everything in Pro for 3 months, including 10 AI reviews a month</li><li>✓ One payment, nothing to cancel</li><li>✓ Made for an active dispute or an upcoming IEP meeting</li></ul></div>
       </div>
@@ -1075,13 +1073,14 @@ document.addEventListener('DOMContentLoaded', function () {
     { id: 'review', label: 'Check the plan we have now', icon: 'scan-search', tab: 'auditor' },
     { id: 'meeting', label: 'I have an IEP / ARD meeting coming up', icon: 'calendar-check', tab: 'meeting' },
     { id: 'cuts', label: 'Services were cut or goals changed', icon: 'arrow-left-right', tab: 'letters', template: 'pwn' },
-    { id: 'progress', label: 'My child isn\u2019t making progress', icon: 'trending-down', tab: 'compare', sub: 'cmp-progress' },
-    { id: 'deadlines', label: 'Understand deadlines and my rights', icon: 'calendar-clock', tab: 'timelines' },
+    { id: 'progress', label: 'My child isn\u2019t making progress', icon: 'trending-down', tab: 'letters', template: 'data' },
     { id: 'dispute', label: 'The school won\u2019t listen — I need to escalate', icon: 'scale', tab: 'complaints' },
     { id: 'case', label: 'I\u2019ve already filed a complaint or I\u2019m in a dispute', icon: 'briefcase', tab: 'binder' },
     { id: 'questions', label: 'I just have questions', icon: 'message-circle', tab: 'chat' }
   ];
 
+  // Features turned off for now. Remove an id here to bring that tab back.
+  const HIDDEN_TABS = new Set(['timelines', 'compare']);
   const TABS = [
     { id: 'overview', label: 'Case Overview & Setup', icon: 'layout-dashboard' },
     { id: 'auditor', label: 'IEP Auditor', icon: 'scan-search' },
@@ -1091,7 +1090,7 @@ document.addEventListener('DOMContentLoaded', function () {
     { id: 'timelines', label: 'Timelines & Rights', icon: 'calendar-clock' },
     { id: 'binder', label: 'Case Binder', icon: 'briefcase' },
     { id: 'chat', label: 'Advocate Chat', icon: 'message-circle' }
-  ];
+  ].filter(t => !HIDDEN_TABS.has(t.id));
 
   /* ---------------- state ---------------- */
   const KEY = 'spedpilot.v1';
@@ -1192,7 +1191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const m = $('#upgradeModal'); if (!m) return;
     const f = PRO_FEATURES[feature] || ['Unlock SpedPilot Pro', 'Get every advocacy tool.'];
     $('#upTitle').textContent = f[0]; $('#upReason').textContent = f[1];
-    $('#upList').innerHTML = [...(backend() && CFG.aiReview ? ['ai'] : []), 'meeting', 'docs', 'build', 'packet', 'comp', 'disc', 'rewrites', 'progress', 'scans'].map(k => `<li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i><span><b class="text-slate-800">${esc(PRO_FEATURES[k][0])}</b></span></li>`).join('');
+    $('#upList').innerHTML = [...(backend() && CFG.aiReview ? ['ai'] : []), 'meeting', 'docs', 'build', 'packet', 'comp', 'disc', 'rewrites', ...(HIDDEN_TABS.has('compare') ? [] : ['progress']), 'scans'].map(k => `<li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i><span><b class="text-slate-800">${esc(PRO_FEATURES[k][0])}</b></span></li>`).join('');
     $('#upPlans').innerHTML = PLAN_CONFIG.options.map((o, i) => `<button class="w-full flex items-center gap-3 rounded-2xl border ${i === 0 ? 'border-indigo-400 bg-indigo-50/60' : 'border-slate-200 bg-white'} p-3 text-left hover:border-indigo-400" data-buy="${o.id}">
       <span class="flex-1 min-w-0"><span class="block font-semibold text-slate-900">${esc(o.name)}${i === 0 ? ' <span class="text-[10px] font-bold text-white brand-grad rounded-full px-1.5 py-0.5 align-middle">POPULAR</span>' : ''}</span><span class="block text-xs text-slate-500">${esc(o.note)}</span></span>
       <span class="text-right shrink-0"><span class="block text-lg font-bold text-slate-900">${esc(o.price)}</span><span class="block text-[11px] text-slate-500">${esc(o.per)}</span></span></button>`).join('');
@@ -1234,7 +1233,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <table class="w-full text-sm mt-2"><tr class="text-xs uppercase text-slate-500"><th class="text-left py-1">Feature</th><th class="py-1">Free</th><th class="py-1">Pro</th></tr>
         ${row('Profile, setup quiz, chat', yes, yes)}${row('Timelines &amp; rights checklist', yes, yes)}${row('All letters &amp; complaint drafts', yes, yes)}
         ${row('IEP scans with red flags', PLAN_CONFIG.freeScans + ' scan', 'Unlimited')}${backend() && CFG.aiReview ? row('AI review (beta)', no, '10 / month') : ''}${row('Corrected goals &amp; wording', '1 preview', yes)}
-        ${row('Progress tracker', no, yes)}
+        ${HIDDEN_TABS.has('compare') ? '' : row('Progress tracker', no, yes)}
         ${row('Case Binder timeline &amp; gap checks', PLAN_CONFIG.freeDocs + ' document', 'Unlimited')}${row('Calls &amp; meetings log, people &amp; roles', no, yes)}${row('Chronology export', no, yes)}${row('Services-owed calculator', no, yes)}${row('Discipline day counter', no, yes)}${row('Complaint builder', no, yes)}${row('Exhibit packet', no, yes)}
         </table></details>
       ${backend() ? planAcctLine() : `<div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -1315,7 +1314,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (id === 'complaints') { id = 'letters'; opts = Object.assign({}, opts, { sub: 'lt-escalate' }); }
     else if (id === 'laws') { id = 'timelines'; lawFocus = true; }
     else if (id === 'letters' && !(opts && opts.sub)) opts = Object.assign({}, opts, { sub: 'lt-school' });
-    if (!TABS.some(t => t.id === id)) id = 'overview';
+    if (HIDDEN_TABS.has(id) || !TABS.some(t => t.id === id)) id = 'overview';
     if (id !== 'chat') { try { stopSpeaking(); } catch (e) { /* voice not ready yet */ } }
     S.activeTab = id; save();
     $$('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === id));
@@ -1396,8 +1395,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!S.auditText) items.push({ t: 'Scan your current plan', d: 'Find vague goals and missing minutes.', go: 'auditor', icon: 'scan-search' });
     if (!(S.meeting && S.meeting.date)) items.push({ t: 'Prepare for your next meeting', d: 'A checklist, an agenda and a follow-up email.', go: 'meeting', icon: 'calendar-check' });
     else { const md = parseD(S.meeting.date), dd = md ? diffDays(today(), md) : -1; if (dd >= 0) items.unshift({ t: dd === 0 ? 'Your meeting is today' : `Your meeting is in ${dd} day${dd === 1 ? '' : 's'}`, d: 'Open your checklist and agenda.', go: 'meeting', icon: 'calendar-check' }); }
-    if (!Object.values(S.dates).some(Boolean)) items.push({ t: 'Enter key dates', d: 'See exactly how many days the school has left.', go: 'timelines', icon: 'calendar-clock' });
-    if (!S.progress.length) items.push({ t: 'Track goal progress', d: 'Catch stalled goals early.', go: 'compare', sub: 'cmp-progress', icon: 'trending-up' });
+    if (!HIDDEN_TABS.has('timelines') && !Object.values(S.dates).some(Boolean)) items.push({ t: 'Enter key dates', d: 'See exactly how many days the school has left.', go: 'timelines', icon: 'calendar-clock' });
+    if (!HIDDEN_TABS.has('compare') && !S.progress.length) items.push({ t: 'Track goal progress', d: 'Catch stalled goals early.', go: 'compare', sub: 'cmp-progress', icon: 'trending-up' });
     items.push({ t: 'Ask a question', d: 'Plain-language answers grounded in IDEA.', go: 'chat', icon: 'message-circle' });
     box.innerHTML = items.slice(0, 4).map(it => `<button class="w-full flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-left transition" data-goto="${it.go}" ${it.tpl ? `data-template="${it.tpl}"` : ''} ${it.sub ? `data-sub-target="${it.sub}"` : ''}>
       <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="${it.icon}" class="w-4 h-4"></i></span>
@@ -2135,7 +2134,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <ol class="text-sm text-slate-600 list-decimal pl-5 space-y-1" id="auditQuestions">${questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
           <div class="flex flex-wrap gap-2 mt-4"><button class="btn btn-teal btn-sm" data-goto="letters" data-template="meeting"><i data-lucide="mail" class="w-3.5 h-3.5"></i>${r.kind === '504' ? 'Request a 504 meeting' : 'Request an IEP meeting'}</button><button class="btn btn-ghost btn-sm" data-goto="letters" data-template="pwn">Ask for Prior Written Notice</button></div>
         </div>` : ''}
-      </div>${r.goals ? `<div class="card p-4 mt-4 flex flex-wrap items-center justify-between gap-3"><div><p class="font-semibold text-slate-900">${esc(tr('Track these goals'))}</p><p class="text-sm text-slate-600">${esc(tr('Send the goals found here to Goal Progress, then add numbers from each progress report.'))}</p></div><button class="btn btn-primary btn-sm" data-action="goals-to-progress" data-src="scan"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i>${esc(tr('Add to Goal Progress'))} (${r.goals})</button></div>` : ''}`;
+      </div>${r.goals && !HIDDEN_TABS.has('compare') ? `<div class="card p-4 mt-4 flex flex-wrap items-center justify-between gap-3"><div><p class="font-semibold text-slate-900">${esc(tr('Track these goals'))}</p><p class="text-sm text-slate-600">${esc(tr('Send the goals found here to Goal Progress, then add numbers from each progress report.'))}</p></div><button class="btn btn-primary btn-sm" data-action="goals-to-progress" data-src="scan"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i>${esc(tr('Add to Goal Progress'))} (${r.goals})</button></div>` : ''}`;
     icons();
   }
 
@@ -2916,7 +2915,7 @@ Accommodations: Extended time. Breaks.`;
       { id: 'drafts', back: 10, t: 'Ask for the draft IEP, evaluation reports and progress data', d: 'Ask for them in writing so you can read them before the meeting, not at the table.', tpl: 'data', btn: 'Request the data' },
       { id: 'interp', back: 10, t: 'Request an interpreter if you need one', d: 'The school must arrange one so you can take part (34 CFR §300.322(e)).', tpl: 'language', btn: 'Request an interpreter' },
       { id: 'scan', back: 7, t: 'Scan the current or draft IEP', d: 'Turn the red flags into questions for your agenda.', go: 'auditor', btn: 'Open the IEP Auditor' },
-      { id: 'progress', back: 7, t: 'Update goal progress from the latest report', d: 'Flat or backward goals become agenda items with the numbers to back them up.', go: 'compare', btn: 'Open Goal Progress' },
+      ...(HIDDEN_TABS.has('compare') ? [] : [{ id: 'progress', back: 7, t: 'Update goal progress from the latest report', d: 'Flat or backward goals become agenda items with the numbers to back them up.', go: 'compare', btn: 'Open Goal Progress' }]),
       { id: 'who', back: 5, t: 'Tell the school who you’re bringing', d: 'You can bring anyone with knowledge of your child: a relative, an advocate, a therapist (34 CFR §300.321(a)(6)). Ask that the right staff attend too.' },
       { id: 'record', back: 3, t: 'Decide whether to audio-record, and tell the school in writing', d: s.abbr === 'CA' ? 'California requires at least 24 hours’ notice before recording (Cal. Ed. Code §56341.1(g)).' : 'Check your district’s policy and give notice in advance.' },
       { id: 'agenda', back: 2, t: 'Finish your agenda and parent concerns statement', d: 'Send the statement ahead of time so it’s part of the record.' },
