@@ -4877,7 +4877,9 @@ ${(b.contacts || []).length ? `<div class="page break"><h2>Appendix A: Parent\u2
   try { i18nObs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS }); } catch (e) { /* translation is best-effort */ }
   applyLang();
   renderAIButton(); initBackend();
-  if (!S.landingSeen && !S.onboarded) showLanding();
+  // Every visit starts on the home page, except when coming back from sign-in or checkout.
+  const returning = /[?&#](code|access_token|error|error_description|checkout)=/.test(location.search + location.hash);
+  if (!returning) showLanding();
   else if (!S.onboarded) setTimeout(openOnboarding, 350);
   // Lucide may load after DOMContentLoaded on slow networks
   window.addEventListener('load', icons);
